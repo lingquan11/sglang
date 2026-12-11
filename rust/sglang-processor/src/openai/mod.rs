@@ -6,6 +6,7 @@
 //! behavior is not reproduced here come back as [`Unsupported`], and the host
 //! sends them to the engine's own OpenAI route.
 
+mod beam_tag;
 mod chat;
 mod completions;
 mod kimi_k3_tag;
@@ -99,6 +100,8 @@ pub struct OpenAiSettings {
     pub context_length: Option<u64>,
     pub default_chat_template_kwargs: Option<serde_json::Map<String, serde_json::Value>>,
     pub enable_cache_report: bool,
+    pub enable_response_template_turn_grammar: Option<bool>,
+    pub grammar_backend: Option<String>,
     pub incremental_streaming_output: bool,
     pub reasoning_parser: Option<String>,
     pub return_input_ids: bool,
@@ -133,6 +136,10 @@ pub trait OpenAiTokenizer: Send + Sync {
     /// The bytes of `tokenizer.convert_ids_to_tokens(id)` for a byte-level
     /// BPE tokenizer, else `None`.
     fn byte_level_bytes(&self, id: u32) -> Option<Vec<u8>>;
+    /// Single-token ID for a special token string (`tokenizer.encode(tok, add_special_tokens=False)`).
+    fn token_id(&self, _token: &str) -> Option<u32> {
+        None
+    }
 }
 
 /// Why a request is left to the engine's own OpenAI route.
