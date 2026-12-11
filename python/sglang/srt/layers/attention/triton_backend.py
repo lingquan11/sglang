@@ -316,10 +316,6 @@ class TritonAttnBackend(AttentionBackend):
             and model_runner.is_draft_worker
             and model_runner.spec_algorithm.is_dflash()
         )
-        # The SWA verify kernel needs per-head K/V; MLA drafts verify on verify_mla_draft_fwd
-        self._use_dflash_draft_swa_verify = (
-            self._use_dflash_draft_verify and not self.use_mla
-        )
         # gfx1151 verify attention reads full-space slot ids straight from req_to_token
         self.use_verify_gfx115 = (
             use_gfx115_kernels()
@@ -2214,7 +2210,7 @@ class TritonAttnBackend(AttentionBackend):
         # ROCm DFlash draft block (TARGET_VERIFY on the draft runner): split-KV
         # GQA-packed sliding-window kernel; reads the strided q/k/v directly.
         if (
-            self._use_dflash_draft_swa_verify
+            self._use_dflash_draft_verify
             and k is not None
             and v is not None
             and score_mod is None
